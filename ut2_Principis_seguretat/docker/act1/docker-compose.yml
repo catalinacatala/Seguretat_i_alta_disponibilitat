@@ -1,0 +1,51 @@
+services:
+  haproxy:
+    image: haproxy:2.8-alpine
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./certs:/usr/local/etc/haproxy/certs:ro
+    networks:
+      - frontal
+      - interna
+  
+  app1:
+    image: nginxinc/nginx-unprivileged:alpine
+    volumes:
+      - ./app1:/usr/share/nginx/html:ro
+    networks:
+      - interna
+    read_only: true #novetat
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  
+  app2:
+    image: nginxinc/nginx-unprivileged:alpine
+    volumes:
+      - ./app2:/usr/share/nginx/html:ro
+    networks:
+      - interna
+    read_only: true #novetat
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  frontal:
+
+  interna:
+    internal: true
